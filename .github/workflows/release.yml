@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes to PyPI when a version tag such as v0.1.0 is pushed. Uses PyPI
+# Publishes to PyPI when a version tag such as v0.1.1 is pushed. Uses PyPI
 # trusted publishing: GitHub gives this workflow a short-lived identity token
 # for the one upload, so no PyPI password or API token is stored anywhere.
 

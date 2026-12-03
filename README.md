@@ -250,7 +250,7 @@ PCP, and HTTP headers sent to local devices.
 ## The report
 
 ```text
-flowmask 0.1.0: 2 files, one mapping
+flowmask 0.1.1: 2 files, one mapping
 clients found: 3 (2 IPv4, 1 IPv6)
 device names found: 2; 1 more left as they are (shorter than 4 characters, all digits, or a factory default)
   phone.txt  -> phone.masked.txt: 412 addresses replaced on 120 lines, 0 device names replaced
