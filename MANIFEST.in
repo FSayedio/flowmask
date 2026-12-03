@@ -1,0 +1,6 @@
+# Extra files for the source distribution (sdist), so it can be tested.
+include DECISIONS.md
+graft tests
+graft scripts
+graft docs
+global-exclude __pycache__ *.py[cod] *.pcap *.pcapng *.cap

@@ -1,0 +1,26 @@
+# Packet captures, logs and address maps never go into the repository: they
+# hold real traffic and real addresses. Test captures are written by
+# tests/pcapgen.py when the tests run.
+*.pcap
+*.pcapng
+*.cap
+*.masked.*
+*.map.json
+captures/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
