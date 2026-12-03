@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "flowmask"
 dynamic = ["version"]
-description = "Replace client IP addresses with documentation addresses in a text log and its capture file, using one mapping for both."
+description = "Replace client IP addresses and device names with dummies in a text log and its capture file, using one mapping for both."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

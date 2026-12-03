@@ -1,0 +1,83 @@
+name: Release
+
+# Publishes to PyPI when a version tag such as v0.1.0 is pushed. Uses PyPI
+# trusted publishing: GitHub gives this workflow a short-lived identity token
+# for the one upload, so no PyPI password or API token is stored anywhere.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check the tag matches the package version
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/flowmask/__init__.py)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match the package version $version."
+            exit 1
+          fi
+
+      - name: Pin README links to this release's tag
+        # The README on GitHub links to main. The copy packaged for PyPI links
+        # to this tag instead, so each release's PyPI page keeps the images and
+        # files it was published with.
+        run: |
+          sed -i \
+            -e "s#raw.githubusercontent.com/FSayedio/flowmask/main/#raw.githubusercontent.com/FSayedio/flowmask/${GITHUB_REF_NAME}/#g" \
+            -e "s#github.com/FSayedio/flowmask/blob/main/#github.com/FSayedio/flowmask/blob/${GITHUB_REF_NAME}/#g" \
+            README.md
+          if grep -nE 'FSayedio/flowmask/(blob/)?main/' README.md; then
+            echo "README still links to main."
+            exit 1
+          fi
+          grep -oE 'FSayedio/flowmask/(blob/)?v[^)"]*' README.md | sort -u
+
+      - name: Build and check the distributions
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Test the built wheel
+        run: |
+          python -m venv /tmp/wheel
+          /tmp/wheel/bin/pip install dist/*.whl pytest
+          mkdir /tmp/wheel-tests
+          cp -R tests scripts docs /tmp/wheel-tests/
+          cd /tmp/wheel-tests
+          /tmp/wheel/bin/python -m pytest -q -p no:cacheprovider tests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/flowmask/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
