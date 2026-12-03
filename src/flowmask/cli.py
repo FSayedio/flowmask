@@ -235,14 +235,18 @@ def run(arguments: argparse.Namespace, out, err) -> int:
                     job.summary = (
                         f"{_plural(replaced, 'address')} replaced on {_plural(lines, 'line')}"
                     )
-                    if masker:
+                    if masker is not None:  # even when no name was found
                         job.summary += f", {_plural(named, 'device name')} replaced"
                 else:
                     stats = captures.mask(job.source, handle, mapping, masker)
                     job.summary = (
                         f"{stats.packets_changed} of {_plural(stats.packets, 'packet')} changed, "
                         f"{_plural(stats.replaced, 'address')} replaced, "
-                        + (f"{_plural(stats.names, 'device name')} replaced, " if masker else "")
+                        + (
+                            f"{_plural(stats.names, 'device name')} replaced, "
+                            if masker is not None
+                            else ""
+                        )
                         + f"{_plural(stats.sums_changed, 'checksum')} adjusted"
                     )
                     if stats.meta_names:

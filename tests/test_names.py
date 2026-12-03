@@ -215,3 +215,18 @@ def test_a_cut_name_learned_first_keeps_one_dummy_in_every_form():
     masker.mask_bytes(masked)
     assert masked == b"x DEVICE1XXXXXXXX y " + names.netbios_encode(b"DEVICE1XXXXXXXX")
     assert masker.mask_text("lab-workstation")[0] == "device1xxxxxxxx"
+
+
+def test_summaries_always_count_device_names_unless_kept(tmp_path, run):
+    from pcapgen import standard_pair
+
+    text, capture = standard_pair(tmp_path, "plain")  # no device names in it
+    status, out, _ = run(text, capture)
+    assert status == 0, out
+    assert "device names found: 0" in out
+    assert "on 6 lines, 0 device names replaced" in out
+    assert "addresses replaced, 0 device names replaced, " in out
+    kept = tmp_path / "kept"
+    kept.mkdir()
+    status, out, _ = run(text, capture, "--keep-names", "-o", kept)
+    assert "device names: kept (--keep-names)" in out and "device name" not in out.split("\n", 3)[3]
